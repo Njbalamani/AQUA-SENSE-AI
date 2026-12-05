@@ -1,0 +1,144 @@
+"""Dataset acquisition and documentation helpers.
+
+Water quality dataset:
+    Water Potability (Aditya Kadiwal / Kaggle, mirrored publicly).
+    3,276 rows, 9 numeric water-quality features and a binary potability label.
+    Licence: CC0 1.0 Public Domain (as listed on the Kaggle dataset page).
+    We only use the mirror URL for automated retrieval; see docs/DATASETS.md.
+
+Consumption / demand dataset:
+    The project can train the forecasting model on real recorded consumption when
+    at least 60 distinct days exist. Otherwise a synthetic dataset is generated,
+    clearly labelled with an ``is_synthetic`` column and documented in
+    docs/DATASETS.md. No synthetic value is ever presented as a real measurement.
+"""
+from __future__ import annotations
+
+import csv
+import urllib.request
+from datetime import date, timedelta
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from django.conf import settings
+
+DATASET_FILENAME = "water_potability.csv"
+DATASET_URL = "https://raw.githubusercontent.com/amankharwal/Website-data/master/water_potability.csv"
+DATASET_SOURCE = "https://www.kaggle.com/datasets/adityakadiwal/water-potability"
+DATASET_LICENSE = "CC0 1.0 Public Domain"
+REQUIRED_COLUMNS = {
+    "ph", "Hardness", "Solids", "Chloramines", "Sulfate",
+    "Conductivity", "Organic_carbon", "Trihalomethanes", "Turbidity", "Potability",
+}
+SYNTHETIC_DEMAND_FILENAME = "synthetic_daily_demand.csv"
+MIN_REAL_FORECAST_DAYS = 60
+
+
+class DatasetError(RuntimeError):
+    pass
+
+
+def dataset_dir() -> Path:
+    path = Path(settings.DATASET_DIR)
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def quality_dataset_path() -> Path:
+    return dataset_dir() / DATASET_FILENAME
+
+
+def ensure_quality_dataset(force: bool = False) -> Path:
+    path = quality_dataset_path()
+    if path.exists() and path.stat().st_size > 10_000 and not force:
+        return path
+    try:
+        request = urllib.request.Request(DATASET_URL, headers={"User-Agent": "AquaSenseAI/1.0"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = response.read()
+        if len(data) < 10_000:
+            raise DatasetError("Downloaded dataset is unexpectedly small.")
+        path.write_bytes(data)
+    except Exception as exc:  # noqa: BLE001
+        raise DatasetError(
+            f"Could not download the water-potability dataset from {DATASET_URL}. "
+            "Place a copy at datasets/water_potability.csv manually. "
+            f"Details: {exc}"
+        ) from exc
+
+    frame = pd.read_csv(path)
+    missing = REQUIRED_COLUMNS - set(frame.columns)
+    if missing:
+        raise DatasetError(f"Dataset is missing required columns: {sorted(missing)}")
+    return path
+
+
+def load_quality_dataset() -> pd.DataFrame:
+    path = ensure_quality_dataset()
+    frame = pd.read_csv(path)
+    frame = frame.dropna(subset=["Potability"]).drop_duplicates()
+    frame["Potability"] = frame["Potability"].astype(int)
+    return frame
+
+
+def dataset_metadata() -> dict:
+    return {
+        "name": "Water Potability dataset",
+        "source": DATASET_SOURCE,
+        "mirror": DATASET_URL,
+        "license": DATASET_LICENSE,
+        "rows": 3276,
+        "features": [
+            "ph", "Hardness", "Solids", "Chloramines", "Sulfate",
+            "Conductivity", "Organic_carbon", "Trihalomethanes", "Turbidity",
+        ],
+        "target": "Potability (0 = not potable, 1 = potable)",
+    }
+
+
+def synthetic_demand_path() -> Path:
+    return dataset_dir() / SYNTHETIC_DEMAND_FILENAME
+
+
+def generate_synthetic_demand(days: int = 540, seed: int = 42) -> Path:
+    """Create a clearly-labelled synthetic daily demand series for demo training."""
+    path = synthetic_demand_path()
+    if path.exists() and path.stat().st_size > 1000:
+        return path
+    rng = np.random.default_rng(seed)
+    start = date.today() - timedelta(days=days - 1)
+    rows = []
+    base = 118_000.0
+    for i in range(days):
+        current = start + timedelta(days=i)
+        trend = i * 8.0
+        yearly = 14_000 * np.sin(2 * np.pi * i / 365.0)
+        weekly = [0.94, 0.96, 0.98, 1.0, 1.06, 1.10, 1.04][current.weekday()]
+        noise = rng.normal(0, 2_200)
+        event = 9_000 if rng.random() < 0.012 else 0
+        demand = max(1_000.0, (base + trend + yearly) * weekly + noise + event)
+        rows.append(
+            {
+                "date": current.isoformat(),
+                "demand_m3": round(demand, 3),
+                "is_synthetic": "true",
+            }
+        )
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["date", "demand_m3", "is_synthetic"])
+        writer.writeheader()
+        writer.writerows(rows)
+    readme = dataset_dir() / "SYNTHETIC_DATA_README.txt"
+    readme.write_text(
+        "SYNTHETIC DEMO DATA - NOT REAL MEASUREMENTS\n"
+        "==========================================\n"
+        "synthetic_daily_demand.csv was generated by AquaSense AI using a seeded\n"
+        "trend + weekly seasonality + annual seasonality + noise model. It exists\n"
+        "only to demonstrate the forecasting training pipeline when insufficient\n"
+        "real consumption history is available. Every row is marked is_synthetic=true.\n"
+        "Forecasts produced by a model trained on this file are flagged with\n"
+        "is_synthetic_basis=true in the API and dashboard.\n",
+        encoding="utf-8",
+    )
+    return path

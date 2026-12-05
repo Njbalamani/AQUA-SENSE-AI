@@ -1,0 +1,22 @@
+# Core backend
+Django==6.1
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+django-cors-headers==4.9.0
+drf-spectacular==0.30.0
+python-dotenv==1.2.4
+whitenoise==6.12.0
+
+# Machine learning
+scikit-learn==1.9.1
+pandas==2.3.3
+numpy==2.5.1
+joblib==1.6.0
+
+# Background tasks / cache
+celery==5.7.0
+redis==6.4.0
+
+# Production database driver and server
+psycopg2-binary==2.9.13
+gunicorn==23.0.0
