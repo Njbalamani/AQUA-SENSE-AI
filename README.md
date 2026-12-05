@@ -528,6 +528,15 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs the backend check
 
 ## Deployment
 
+<div align="center">
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Njbalamani/AQUA-SENSE-AI)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Njbalamani/AQUA-SENSE-AI&root-directory=frontend)
+
+</div>
+
+Deploy the **API** from `render.yaml`, then deploy the **frontend** from the `frontend/` directory and set `VITE_API_BASE_URL` to the API URL. The steps below cover each option.
+
 ### Docker Compose (recommended for a self-contained demo)
 
 ```bash
