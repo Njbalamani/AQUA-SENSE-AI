@@ -2,13 +2,15 @@
 
 ## Docker Compose
 
-The repository includes a production-style Compose stack:
+The repository root includes a production-style Compose stack that builds the source in `Aqua-Sense-AI/`:
 
-- `backend/Dockerfile` builds the Django API with Gunicorn.
-- `frontend/Dockerfile` builds the SPA and serves it through Nginx.
+- `Aqua-Sense-AI/backend/Dockerfile` builds the Django API with Gunicorn.
+- `Aqua-Sense-AI/frontend/Dockerfile` builds the SPA and serves it through Nginx.
 - Nginx proxies `/api/` and `/media/` to the backend service.
 - SQLite data is stored in the `aquasense_data` volume.
-- Model artifacts are written to the mounted `ml_artifacts/` directory.
+- Model artifacts are written to the mounted `Aqua-Sense-AI/ml_artifacts/` directory.
+
+Run from the repository root:
 
 ```bash
 docker compose up --build
@@ -30,7 +32,7 @@ The seeder trains missing models, generates predictions and creates demo alerts.
 
 ## Render
 
-`render.yaml` contains a blueprint for the API.
+The root `render.yaml` contains a blueprint for the API in `Aqua-Sense-AI/backend`.
 
 1. Create a new Blueprint in Render and connect the repository.
 2. After the first deploy, set:
@@ -46,7 +48,7 @@ The seeder trains missing models, generates predictions and creates demo alerts.
 Build settings:
 
 ```text
-Root directory: frontend
+Root directory: Aqua-Sense-AI/frontend
 Build command: npm run build
 Output directory: dist
 ```
@@ -57,7 +59,7 @@ Environment variable:
 VITE_API_BASE_URL=https://<api-host>/api
 ```
 
-`frontend/vercel.json` provides the SPA rewrite rule. For Netlify, add an equivalent redirect from `/*` to `/index.html` with status `200`.
+`Aqua-Sense-AI/frontend/vercel.json` provides the SPA rewrite rule. For Netlify, add an equivalent redirect from `/*` to `/index.html` with status `200`.
 
 ## PostgreSQL
 

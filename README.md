@@ -232,46 +232,53 @@ flowchart TD
 ## Repository Structure
 
 ```text
-Aqua-Sense-AI/
-├── backend/                   Django project and domain apps
-│   ├── accounts/              Custom user, roles, JWT auth
-│   ├── users/                 Profiles and user directory
-│   ├── water_sources/         Source registry and status history
-│   ├── water_samples/         Sampling workflow
-│   ├── quality_monitoring/    Measurements, thresholds, trends
-│   ├── quality_prediction/    Potability inference service
-│   ├── contamination_risk/    Risk inference service
-│   ├── consumption/           Consumers and usage records
-│   ├── anomaly_detection/     Isolation-Forest anomalies
-│   ├── reservoirs/            Storage and telemetry
-│   ├── distribution/          Zones, schedules, records, interruptions
-│   ├── forecasting/           Demand forecasts and accuracy
-│   ├── notifications/         Alerts and broadcasts
-│   ├── analytics/             Dashboard and report aggregations
-│   ├── ml_models/             Model registry + management commands
-│   ├── audit/                 Activity history
-│   ├── ml/                    Feature engineering and model training
-│   ├── aquasense/             Settings, URLs, WSGI/ASGI, Celery
-│   ├── requirements.txt
-│   └── manage.py
-├── frontend/                  React + TypeScript SPA
-│   ├── src/
-│   │   ├── components/        Layout, UI primitives, charts, forms
-│   │   ├── lib/               API client, auth, hooks, types, constants
-│   │   └── pages/             21 routed pages
-│   ├── Dockerfile
-│   ├── nginx.conf
-│   ├── package.json
-│   └── vite.config.ts
-├── datasets/                  Public + clearly-labelled synthetic data
-├── docs/                      Extended documentation
-├── ml_artifacts/              Generated model artifacts (git-ignored)
-├── .env.example
-├── docker-compose.yml
-├── render.yaml
+AQUA-SENSE-AI/                 Repository root
+├── .github/workflows/          CI pipeline (paths point into the app folder)
+├── docker-compose.yml          Container deployment entry point
+├── render.yaml                 Render blueprint entry point
 ├── LICENSE
-└── README.md
+├── README.md                   Professional overview (same content as app README)
+└── Aqua-Sense-AI/              Application source
+    ├── backend/                Django project and domain apps
+    │   ├── accounts/           Custom user, roles, JWT auth
+    │   ├── users/              Profiles and user directory
+    │   ├── water_sources/      Source registry and status history
+    │   ├── water_samples/      Sampling workflow
+    │   ├── quality_monitoring/ Measurements, thresholds, trends
+    │   ├── quality_prediction/ Potability inference service
+    │   ├── contamination_risk/ Risk inference service
+    │   ├── consumption/        Consumers and usage records
+    │   ├── anomaly_detection/  Isolation-Forest anomalies
+    │   ├── reservoirs/         Storage and telemetry
+    │   ├── distribution/       Zones, schedules, records, interruptions
+    │   ├── forecasting/        Demand forecasts and accuracy
+    │   ├── notifications/      Alerts and broadcasts
+    │   ├── analytics/          Dashboard and report aggregations
+    │   ├── ml_models/          Model registry + management commands
+    │   ├── audit/              Activity history
+    │   ├── ml/                 Feature engineering and model training
+    │   ├── aquasense/          Settings, URLs, WSGI/ASGI, Celery
+    │   ├── requirements.txt
+    │   └── manage.py
+    ├── frontend/               React + TypeScript SPA
+    │   ├── src/
+    │   │   ├── components/     Layout, UI primitives, charts, forms
+    │   │   ├── lib/            API client, auth, hooks, types, constants
+    │   │   └── pages/          21 routed pages
+    │   ├── Dockerfile
+    │   ├── nginx.conf
+    │   ├── package.json
+    │   └── vite.config.ts
+    ├── datasets/               Public + clearly-labelled synthetic data
+    ├── docs/                   Extended documentation
+    ├── ml_artifacts/           Generated model artifacts (git-ignored)
+    ├── .dockerignore
+    ├── .env.example
+    ├── LICENSE
+    └── README.md               Same professional overview as root README
 ```
+
+The application lives in the `Aqua-Sense-AI/` folder. Deployment entry points (`docker-compose.yml`, `render.yaml`, `.github/workflows/`) stay at the repository root so one-click deploys and CI keep working, while both READMEs show the same complete documentation.
 
 ---
 
@@ -291,7 +298,7 @@ Aqua-Sense-AI/
 
 ```bash
 git clone https://github.com/Njbalamani/AQUA-SENSE-AI.git
-cd AQUA-SENSE-AI
+cd AQUA-SENSE-AI/Aqua-Sense-AI
 ```
 
 ### 2. Backend setup
@@ -317,7 +324,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Create the environment file from the repository root:
+Create the environment file at the project root (`Aqua-Sense-AI/`):
 
 ```bash
 cd ..
@@ -373,7 +380,7 @@ AquaSense@2026
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` at the repository root.
+Copy `.env.example` to `.env` at the project root (`Aqua-Sense-AI/`).
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -510,9 +517,11 @@ Feature importance is exposed by the API so analysts can see which measurements 
 
 ## Testing and Quality Gates
 
+From the repository root:
+
 ```bash
 # Backend configuration and migration checks
-cd backend
+cd Aqua-Sense-AI/backend
 python manage.py check
 python manage.py makemigrations --check --dry-run
 
@@ -531,13 +540,15 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs the backend check
 <div align="center">
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Njbalamani/AQUA-SENSE-AI)
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Njbalamani/AQUA-SENSE-AI&root-directory=frontend)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Njbalamani/AQUA-SENSE-AI&root-directory=Aqua-Sense-AI/frontend)
 
 </div>
 
-Deploy the **API** from `render.yaml`, then deploy the **frontend** from the `frontend/` directory and set `VITE_API_BASE_URL` to the API URL. The steps below cover each option.
+Deploy the **API** from the root `render.yaml`, then deploy the **frontend** from `Aqua-Sense-AI/frontend/` and set `VITE_API_BASE_URL` to the API URL. The steps below cover each option.
 
 ### Docker Compose (recommended for a self-contained demo)
+
+Run from the repository root:
 
 ```bash
 docker compose up --build
@@ -551,7 +562,7 @@ The backend container migrates and seeds the demo database on startup. SQLite da
 
 ### Render blueprint
 
-`render.yaml` deploys the Django API:
+The root `render.yaml` deploys the Django API from `Aqua-Sense-AI/backend`:
 
 1. Create a new **Blueprint** in Render and connect this repository.
 2. Set `DJANGO_ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` for your domains.
@@ -560,7 +571,7 @@ The backend container migrates and seeds the demo database on startup. SQLite da
 
 ### Vercel / Netlify frontend
 
-Build the SPA from the `frontend/` directory:
+Build the SPA from `Aqua-Sense-AI/frontend/` (set this as the Vercel **Root Directory**):
 
 ```text
 Build command: npm run build
@@ -573,7 +584,7 @@ Set `VITE_API_BASE_URL` to the public API URL, for example:
 VITE_API_BASE_URL=https://aquasense-api.onrender.com/api
 ```
 
-Add the frontend origin to `CORS_ALLOWED_ORIGINS` on the API service. `frontend/vercel.json` already contains the SPA rewrite rule.
+Add the frontend origin to `CORS_ALLOWED_ORIGINS` on the API service. `Aqua-Sense-AI/frontend/vercel.json` already contains the SPA rewrite rule.
 
 ### Production checklist
 

@@ -1,7 +1,7 @@
 services:
   backend:
     build:
-      context: .
+      context: ./Aqua-Sense-AI
       dockerfile: backend/Dockerfile
     restart: unless-stopped
     environment:
@@ -15,7 +15,7 @@ services:
       SEED_DEMO: "true"
     volumes:
       - aquasense_data:/data
-      - ./ml_artifacts:/ml_artifacts
+      - ./Aqua-Sense-AI/ml_artifacts:/ml_artifacts
     expose:
       - "8000"
     healthcheck:
@@ -27,7 +27,7 @@ services:
 
   frontend:
     build:
-      context: .
+      context: ./Aqua-Sense-AI
       dockerfile: frontend/Dockerfile
     restart: unless-stopped
     depends_on:

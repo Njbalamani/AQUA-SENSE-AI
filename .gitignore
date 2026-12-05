@@ -17,9 +17,8 @@ htmlcov/
 
 # Django
 *.sqlite3
-backend/db.sqlite3
-backend/media/
-backend/staticfiles/
+**/backend/media/
+**/backend/staticfiles/
 media/
 staticfiles/
 
@@ -30,17 +29,13 @@ staticfiles/
 !**/.env.example
 
 # Machine-learning artifacts
-ml_artifacts/*
-!ml_artifacts/.gitkeep
+**/ml_artifacts/*
+!**/ml_artifacts/.gitkeep
 
 # Node / frontend
 node_modules/
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
-frontend/.env
-frontend/.env.*
-!frontend/.env.example
+**/dist/
+**/.vite/
 *.tsbuildinfo
 
 # IDE / OS

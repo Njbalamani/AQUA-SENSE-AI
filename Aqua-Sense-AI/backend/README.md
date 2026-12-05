@@ -24,7 +24,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Create the environment file at the repository root:
+Create the environment file at the project root (`Aqua-Sense-AI/`):
 
 ```bash
 cp ../.env.example ../.env
@@ -105,7 +105,7 @@ Superusers bypass role checks.
 
 ## Configuration
 
-Settings are environment-driven and read `.env` from the repository root and `backend/.env`. See `.env.example` for all variables.
+Settings are environment-driven and read `.env` from the project root (`Aqua-Sense-AI/`) and `backend/.env`. See `.env.example` for all variables.
 
 Key production settings:
 
